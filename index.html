@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livo AI — Heartbeat</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:     #F9DDD8;
+    --sage:     #D6E8D8;
+    --sky:      #D4E6F5;
+    --lavender: #E4DEFF;
+    --lemon:    #F5F0D0;
+    --ink:      #1C1C1E;
+    --mid:      #6B6B70;
+    --soft:     #B0B0B8;
+    --bg:       #F4F2EF;
+    --card:     #FFFFFF;
+    --border:   #EBEBEB;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 32px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .logo em { font-style: italic; color: var(--mid); }
+
+  .top-right { display: flex; align-items: center; gap: 16px; }
+  .greeting  { font-size: 13px; color: var(--mid); }
+  .time-badge {
+    font-size: 12px; color: var(--mid);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 5px 14px; border-radius: 20px;
+  }
+
+  /* DIGEST HERO */
+  .digest-hero {
+    background: var(--ink);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .digest-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .digest-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em; color: #555;
+  }
+
+  .digest-time { font-size: 11.5px; color: #555; }
+
+  .digest-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px; color: #fff;
+    margin-bottom: 32px;
+    font-style: italic; font-weight: 400;
+  }
+
+  .digest-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .digest-section-label {
+    font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px solid #2A2A2C;
+  }
+
+  .ds-red   { color: #F4A4A4; }
+  .ds-amber { color: #F5C97A; }
+  .ds-green { color: #85C985; }
+
+  .digest-row {
+    display: flex; align-items: flex-start;
+    gap: 10px; padding: 11px 0;
+    border-bottom: 1px solid #222224;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .digest-row:last-child { border-bottom: none; }
+  .digest-row:hover { opacity: 0.7; }
+
+  .digest-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .dot-red   { background: #F4A4A4; }
+  .dot-amber { background: #F5C97A; }
+  .dot-green { background: #85C985; }
+
+  .digest-row-text { font-size: 13.5px; color: #E0E0E0; line-height: 1.5; }
+  .digest-row-sub  { font-size: 11px; color: #555; margin-top: 3px; }
+
+  /* BOTTOM GRID */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 16px;
+    animation: fadeUp 0.4s ease 0.15s both;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 20px 22px;
+  }
+
+  .card-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title  { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .card-action { font-size: 11.5px; color: var(--soft); cursor: pointer; }
+  .card-action:hover { color: var(--ink); }
+
+  /* STAT ROWS */
+  .stat-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #F3F3F3;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row-label { font-size: 12.5px; color: var(--mid); }
+  .stat-row-value { font-size: 15px; font-weight: 600; color: var(--ink); text-align: right; }
+  .stat-row-delta { font-size: 11px; color: var(--soft); margin-top: 1px; text-align: right; }
+
+  /* PROJECTS */
+  .project-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0; border-bottom: 1px solid #F3F3F3;
+    cursor: pointer;
+  }
+  .project-item:last-child { border-bottom: none; }
+
+  .p-dot {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .p-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .p-sub  { font-size: 11px; color: var(--soft); margin-top: 1px; }
+  .p-badge {
+    margin-left: auto; font-size: 10.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+  }
+
+  /* CHART */
+  .chart-wrap {
+    display: flex; align-items: flex-end;
+    gap: 6px; height: 90px;
+  }
+  .bar-group { display: flex; align-items: flex-end; gap: 3px; flex: 1; }
+  .bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    cursor: pointer; transition: opacity 0.18s;
+  }
+  .bar:hover { opacity: 0.65; }
+  .chart-days { display: flex; gap: 6px; margin-top: 8px; }
+  .chart-day  { flex: 1; text-align: center; font-size: 10px; color: var(--soft); }
+  .chart-legend {
+    display: flex; gap: 16px; margin-top: 12px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--soft);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Livo <em>AI</em></div>
+  <div class="top-right">
+    <div class="greeting">Good morning, Kangana</div>
+    <div class="time-badge" id="live-time">—</div>
+  </div>
+</div>
+
+<!-- DIGEST HERO -->
+<div class="digest-hero">
+  <div class="digest-meta">
+    <div class="digest-label">30-min heartbeat</div>
+    <div class="digest-time" id="digest-time">Last updated —</div>
+  </div>
+  <div class="digest-title">3 things need you right now.</div>
+
+  <div class="digest-sections">
+    <div>
+      <div class="digest-section-label ds-red">Needs action</div>
+      <div class="digest-row">
+        <div class="digest-dot dot-red"></div>
+        <div>
+          <div class="digest-row-text">Mehra Pharma replied to your proposal</div>
+          <div class="digest-row-sub">No response for 1hr · Gmail</div>
+        </div>
+      </div>
+      <div class="digest-row">
+        <div class="digest-dot dot-red"></div>
+        <div>
+          <div class="digest-row-text">CA portal blocker — team is stuck</div>
+          <div class="digest-row-sub">Deadline today 5 PM · Slack</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="digest-section-label ds-amber">On your radar</div>
+      <div class="digest-row">
+        <div class="digest-dot dot-amber"></div>
+        <div>
+          <div class="digest-row-text">New intro email from InsureCo lead</div>
+          <div class="digest-row-sub">Received this morning · Gmail</div>
+        </div>
+      </div>
+      <div class="digest-row">
+        <div class="digest-dot dot-amber"></div>
+        <div>
+          <div class="digest-row-text">Invoice #47 awaiting payment</div>
+          <div class="digest-row-sub">Sent 2 days ago · Gmail</div>
+        </div>
+      </div>
+      <div class="digest-row">
+        <div class="digest-dot dot-amber"></div>
+        <div>
+          <div class="digest-row-text">Meeting with Riya at 4 PM</div>
+          <div class="digest-row-sub">90 minutes away · Calendar</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="digest-section-label ds-green">All good</div>
+      <div class="digest-row">
+        <div class="digest-dot dot-green"></div>
+        <div>
+          <div class="digest-row-text">CA document pipeline ran cleanly</div>
+          <div class="digest-row-sub">Completed 40 mins ago · System</div>
+        </div>
+      </div>
+      <div class="digest-row">
+        <div class="digest-dot dot-green"></div>
+        <div>
+          <div class="digest-row-text">GreenLeaf NGO search — on track</div>
+          <div class="digest-row-sub">No blockers · Slack</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom-grid">
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Pulse</div></div>
+    <div class="stat-row">
+      <div class="stat-row-label">Active clients</div>
+      <div>
+        <div class="stat-row-value">9</div>
+        <div class="stat-row-delta">↑ 2 this month</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-row-label">Open threads</div>
+      <div>
+        <div class="stat-row-value">14</div>
+        <div class="stat-row-delta" style="color:#D4655A">3 unanswered &gt;2hr</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-row-label">Pipelines running</div>
+      <div>
+        <div class="stat-row-value">6</div>
+        <div class="stat-row-delta" style="color:#5BAD7B">All healthy</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-row-label">Pending invoices</div>
+      <div>
+        <div class="stat-row-value">₹2.4L</div>
+        <div class="stat-row-delta">Across 3 clients</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Projects</div>
+      <div class="card-action">See all</div>
+    </div>
+    <div class="project-item">
+      <div class="p-dot" style="background:var(--rose)">🏥</div>
+      <div><div class="p-name">Mehra Pharma</div><div class="p-sub">Document pipeline</div></div>
+      <div class="p-badge" style="background:var(--rose);color:#A0403A">On track</div>
+    </div>
+    <div class="project-item">
+      <div class="p-dot" style="background:var(--lemon)">📊</div>
+      <div><div class="p-name">CA Associates</div><div class="p-sub">Client portal</div></div>
+      <div class="p-badge" style="background:#FFF0D4;color:#A06020">Blocker</div>
+    </div>
+    <div class="project-item">
+      <div class="p-dot" style="background:var(--sage)">🌿</div>
+      <div><div class="p-name">GreenLeaf NGO</div><div class="p-sub">Enterprise search</div></div>
+      <div class="p-badge" style="background:var(--sage);color:#3A7A4A">On track</div>
+    </div>
+    <div class="project-item">
+      <div class="p-dot" style="background:var(--lavender)">🛡️</div>
+      <div><div class="p-name">InsureCo</div><div class="p-sub">Agentic system</div></div>
+      <div class="p-badge" style="background:var(--lavender);color:#5040AA">In review</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Conversations this week</div></div>
+    <div class="chart-wrap" id="chart"></div>
+    <div class="chart-days" id="chart-days"></div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--rose)"></div>Email</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sky)"></div>Slack</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function tick() {
+    const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('live-time').textContent = t;
+    document.getElementById('digest-time').textContent = 'Last updated ' + t;
+  }
+  tick();
+  setInterval(tick, 30000);
+
+  const days  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const email = [4,7,3,9,5,2,6];
+  const slack = [2,4,5,3,7,1,4];
+  const max   = Math.max(...email, ...slack);
+
+  days.forEach((d, i) => {
+    const g = document.createElement('div');
+    g.className = 'bar-group';
+
+    const b1 = document.createElement('div');
+    b1.className = 'bar';
+    b1.style.cssText = `height:${(email[i]/max)*100}%;background:var(--rose)`;
+
+    const b2 = document.createElement('div');
+    b2.className = 'bar';
+    b2.style.cssText = `height:${(slack[i]/max)*100}%;background:var(--sky)`;
+
+    g.append(b1, b2);
+    document.getElementById('chart').appendChild(g);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'chart-day';
+    lbl.textContent = d;
+    document.getElementById('chart-days').appendChild(lbl);
+  });
+</script>
+</body>
+</html>
